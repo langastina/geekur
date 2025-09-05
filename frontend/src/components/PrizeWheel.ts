@@ -30,42 +30,91 @@ export class PrizeWheelComponent {
 
 		this.container.innerHTML = "";
 
-		// Create wheel slots
-		const slots = this.createWheelSlots();
-		slots.forEach((slot) => this.container!.appendChild(slot));
+		// Create SVG wheel with equal segments
+		this.createSVGWheel();
 	}
 
-	private createWheelSlots(): HTMLElement[] {
-		const slots: HTMLElement[] = [];
-		const allPrizes = [
-			...Object.values(GAME_CONFIG.SPECIAL_PRIZES),
-			...GAME_CONFIG.REGULAR_PRIZES,
-		];
+	private createSVGWheel(): void {
+		const segments = GAME_CONFIG.WHEEL.SEGMENTS;
+		const anglePerSlot = 360 / segments.length;
+		const radius = 180; // SVG radius
+		const centerX = 200;
+		const centerY = 200;
 
-		const anglePerSlot = 360 / allPrizes.length;
+		// Create SVG element
+		const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+		svg.setAttribute("width", "400");
+		svg.setAttribute("height", "400");
+		svg.setAttribute("viewBox", "0 0 400 400");
+		svg.setAttribute("class", "prize-wheel");
 
-		allPrizes.forEach((prize, index) => {
-			const slot = document.createElement("div");
-			slot.className = "wheel-slot";
+		segments.forEach((segment, index) => {
+			const startAngle = (index * anglePerSlot - 90) * (Math.PI / 180);
+			const endAngle = ((index + 1) * anglePerSlot - 90) * (Math.PI / 180);
 
-			if (prize.type === "leypurin") {
-				slot.className += ` leypurin ${prize.color}`;
+			// Calculate path for pie slice
+			const x1 = centerX + radius * Math.cos(startAngle);
+			const y1 = centerY + radius * Math.sin(startAngle);
+			const x2 = centerX + radius * Math.cos(endAngle);
+			const y2 = centerY + radius * Math.sin(endAngle);
+
+			const largeArcFlag = anglePerSlot > 180 ? 1 : 0;
+
+			const pathData = [
+				`M ${centerX} ${centerY}`,
+				`L ${x1} ${y1}`,
+				`A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+				"Z",
+			].join(" ");
+
+			// Create path element
+			const path = document.createElementNS(
+				"http://www.w3.org/2000/svg",
+				"path",
+			);
+			path.setAttribute("d", pathData);
+			path.setAttribute("fill", segment.fillStyle);
+			path.setAttribute("stroke", "white");
+			path.setAttribute("stroke-width", "1");
+
+			// Set class attribute for SVG elements
+			let classNames = "wheel-segment";
+			if (segment.type === "leypurin") {
+				classNames += ` leypurin ${segment.color}`;
 			} else {
-				slot.className += " regular";
+				classNames += " regular";
 			}
+			path.setAttribute("class", classNames);
 
-			// Position the slot
-			const angle = index * anglePerSlot;
-			slot.style.transform = `rotate(${angle}deg)`;
-			slot.style.transformOrigin = "100% 100%";
+			svg.appendChild(path);
 
-			// Add prize text
-			slot.textContent = prize.name;
+			// Add text label
+			const textAngle = (startAngle + endAngle) / 2;
+			const textRadius = radius * 0.7;
+			const textX = centerX + textRadius * Math.cos(textAngle);
+			const textY = centerY + textRadius * Math.sin(textAngle);
 
-			slots.push(slot);
+			const text = document.createElementNS(
+				"http://www.w3.org/2000/svg",
+				"text",
+			);
+			text.setAttribute("x", textX.toString());
+			text.setAttribute("y", textY.toString());
+			text.setAttribute("text-anchor", "middle");
+			text.setAttribute("dominant-baseline", "middle");
+			text.setAttribute("fill", "white");
+			text.setAttribute("font-weight", "bold");
+			text.setAttribute(
+				"font-size",
+				segment.textFontSize ? `${segment.textFontSize}px` : "12px",
+			);
+			text.setAttribute("text-shadow", "1px 1px 2px rgba(0,0,0,0.8)");
+			text.textContent = segment.text;
+
+			svg.appendChild(text);
 		});
 
-		return slots;
+		this.container!.appendChild(svg);
 	}
 
 	public async spin(): Promise<SpinResult> {
@@ -79,13 +128,18 @@ export class PrizeWheelComponent {
 			this.onSpinStart();
 		}
 
-		// Generate random result
-		const allPrizes = [
-			...Object.values(GAME_CONFIG.SPECIAL_PRIZES),
-			...GAME_CONFIG.REGULAR_PRIZES,
-		];
+		// Generate random result from wheel segments
+		const segments = GAME_CONFIG.WHEEL.SEGMENTS;
+		const randomSegment = segments[Math.floor(Math.random() * segments.length)];
 
-		const randomPrize = allPrizes[Math.floor(Math.random() * allPrizes.length)];
+		// Convert segment to Prize object
+		const randomPrize: Prize = {
+			id: `wheel-slot-${segments.indexOf(randomSegment)}`,
+			name: randomSegment.text,
+			value: randomSegment.value,
+			type: randomSegment.type as "regular" | "leypurin",
+			color: randomSegment.color || "regular",
+		};
 		const finalAngle = Math.random() * 360;
 
 		// Animate the spin
@@ -117,16 +171,42 @@ export class PrizeWheelComponent {
 		// Add spinning class
 		this.container.classList.add("spinning");
 
-		// Set final rotation
-		this.container.style.transform = `rotate(${finalAngle + 360 * 5}deg)`; // 5 full rotations
+		// Calculate total rotation (5 full rotations + final angle)
+		const totalRotation = finalAngle + 360 * 5;
+
+		// Set final rotation with smooth easing
+		this.container.style.transform = `rotate(${totalRotation}deg)`;
+		this.container.style.transition = `transform ${GAME_CONFIG.WHEEL.SPIN_DURATION}ms cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
 
 		// Wait for animation to complete
 		return new Promise((resolve) => {
 			setTimeout(() => {
 				this.container?.classList.remove("spinning");
+				// Highlight the winning slot
+				this.highlightWinningSlot(finalAngle);
 				resolve();
 			}, GAME_CONFIG.WHEEL.SPIN_DURATION);
 		});
+	}
+
+	private highlightWinningSlot(finalAngle: number): void {
+		if (!this.container) return;
+
+		// Remove any existing highlights
+		const existingHighlights = this.container.querySelectorAll(".winning-slot");
+		existingHighlights.forEach((slot) => slot.classList.remove("winning-slot"));
+
+		// Find the segment that should be highlighted
+		const segments = GAME_CONFIG.WHEEL.SEGMENTS;
+		const anglePerSlot = 360 / segments.length;
+		const slotIndex =
+			Math.floor((360 - finalAngle) / anglePerSlot) % segments.length;
+
+		// Add highlight to the winning segment
+		const wheelSegments = this.container.querySelectorAll(".wheel-segment");
+		if (wheelSegments[slotIndex]) {
+			wheelSegments[slotIndex].classList.add("winning-slot");
+		}
 	}
 
 	public getCurrentPrize(): Prize | null {

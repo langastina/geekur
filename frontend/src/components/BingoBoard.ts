@@ -33,6 +33,13 @@ export class BingoBoardComponent {
 				this.container.appendChild(cell);
 			}
 		}
+
+		// Check for bingo completion after rendering
+		if (this.checkBingoComplete()) {
+			if (this.onBingoComplete) {
+				this.onBingoComplete();
+			}
+		}
 	}
 
 	private createCell(number: number, row: number, col: number): HTMLElement {
@@ -47,7 +54,7 @@ export class BingoBoardComponent {
 			cell.textContent = number.toString();
 
 			// Check if number is marked
-			if (this.gameState?.bingoBoard.markedNumbers.has(number)) {
+			if (this.gameState?.bingoBoard.markedNumbers.includes(number)) {
 				cell.className += " marked";
 			} else {
 				// Add click handler for unmarked numbers
@@ -71,7 +78,7 @@ export class BingoBoardComponent {
 
 		// Check rows
 		for (const row of board.numbers) {
-			if (row.every((num) => num === 0 || board.markedNumbers.has(num))) {
+			if (row.every((num) => num === 0 || board.markedNumbers.includes(num))) {
 				return true;
 			}
 		}
@@ -81,7 +88,7 @@ export class BingoBoardComponent {
 			if (
 				board.numbers.every((row) => {
 					const num = row[col];
-					return num === 0 || board.markedNumbers.has(num);
+					return num === 0 || board.markedNumbers.includes(num);
 				})
 			) {
 				return true;
@@ -95,8 +102,10 @@ export class BingoBoardComponent {
 		);
 
 		if (
-			diagonal1.every((num) => num === 0 || board.markedNumbers.has(num)) ||
-			diagonal2.every((num) => num === 0 || board.markedNumbers.has(num))
+			diagonal1.every(
+				(num) => num === 0 || board.markedNumbers.includes(num),
+			) ||
+			diagonal2.every((num) => num === 0 || board.markedNumbers.includes(num))
 		) {
 			return true;
 		}

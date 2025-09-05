@@ -1,24 +1,24 @@
 import { GameService } from "./services/GameService";
-import { BingoBoard } from "./components/BingoBoard";
-import { PrizeWheel } from "./components/PrizeWheel";
-import { GameControls } from "./components/GameControls";
-import { Statistics } from "./components/Statistics";
+import { BingoBoardComponent } from "./components/BingoBoard";
+import { PrizeWheelComponent } from "./components/PrizeWheel";
+import { GameControlsComponent } from "./components/GameControls";
+import { StatisticsComponent } from "./components/Statistics";
 import type { GameState, Prize } from "./types/Game";
 
 class GekkurApp {
 	private gameService: GameService;
-	private bingoBoard: BingoBoard;
-	private prizeWheel: PrizeWheel;
-	private gameControls: GameControls;
-	private statistics: Statistics;
+	private bingoBoard: BingoBoardComponent;
+	private prizeWheel: PrizeWheelComponent;
+	private gameControls: GameControlsComponent;
+	private statistics: StatisticsComponent;
 	private currentGame: GameState | null = null;
 
 	constructor() {
 		this.gameService = new GameService();
-		this.bingoBoard = new BingoBoard();
-		this.prizeWheel = new PrizeWheel();
-		this.gameControls = new GameControls();
-		this.statistics = new Statistics();
+		this.bingoBoard = new BingoBoardComponent();
+		this.prizeWheel = new PrizeWheelComponent();
+		this.gameControls = new GameControlsComponent();
+		this.statistics = new StatisticsComponent();
 
 		this.initializeEventListeners();
 		this.initializeApp();

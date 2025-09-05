@@ -181,4 +181,52 @@ app.post("/:id/complete", async (c) => {
 	}
 });
 
+// Get game theory recommendation
+app.post("/:gameId/recommendation", async (c) => {
+	try {
+		const gameId = c.req.param("gameId");
+		const { currentPrize } = await c.req.json();
+
+		if (!currentPrize) {
+			return c.json(
+				{
+					success: false,
+					error: "Current prize is required",
+				},
+				400,
+			);
+		}
+
+		const gameState = await flowcoreService.getGame(gameId);
+		if (!gameState) {
+			return c.json(
+				{
+					success: false,
+					error: "Game not found",
+				},
+				404,
+			);
+		}
+
+		const recommendation = gameLogicService.getGameTheoryRecommendation(
+			gameState,
+			currentPrize,
+		);
+
+		return c.json({
+			success: true,
+			data: recommendation,
+		});
+	} catch (error) {
+		console.error("Error getting game theory recommendation:", error);
+		return c.json(
+			{
+				success: false,
+				error: "Failed to get recommendation",
+			},
+			500,
+		);
+	}
+});
+
 export { app as gameRoutes };

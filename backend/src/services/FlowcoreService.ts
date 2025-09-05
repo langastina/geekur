@@ -153,7 +153,19 @@ export class FlowcoreService {
 	}
 
 	private getGameFromMemory(gameId: string): GameState | null {
-		return this.games.get(gameId) || null;
+		const game = this.games.get(gameId);
+		if (!game) return null;
+
+		// Convert markedNumbers array back to Set for internal use
+		const gameWithSet = {
+			...game,
+			bingoBoard: {
+				...game.bingoBoard,
+				markedNumbers: new Set(game.bingoBoard.markedNumbers),
+			},
+		};
+
+		return gameWithSet;
 	}
 
 	private storeResultInMemory(gameResult: GameResult): void {

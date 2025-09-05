@@ -1,5 +1,11 @@
 import { GAME_CONFIG } from "../constants/GameConfig";
-import type { GameState, BingoBoard, Prize, GameResult } from "../types/Game";
+import type {
+	GameState,
+	BingoBoard,
+	Prize,
+	GameResult,
+	GameTheoryResult,
+} from "../types/Game";
 import type { SpinResult } from "../types/Wheel";
 
 export class GameLogicService {
@@ -13,9 +19,15 @@ export class GameLogicService {
 		const gameId = this.generateGameId();
 		const bingoBoard = this.createBingoBoard();
 
+		// Convert Set to Array for JSON serialization
+		const serializedBoard = {
+			...bingoBoard,
+			markedNumbers: Array.from(bingoBoard.markedNumbers),
+		};
+
 		return {
 			id: gameId,
-			bingoBoard,
+			bingoBoard: serializedBoard as unknown as BingoBoard, // Type assertion for serialization
 			currentRound: 1,
 			maxRounds: GAME_CONFIG.MAX_ROUNDS,
 			totalWinnings: 0,
@@ -36,9 +48,15 @@ export class GameLogicService {
 			updatedBoard.completedAt = new Date();
 		}
 
+		// Convert Set to Array for JSON serialization
+		const serializedBoard = {
+			...updatedBoard,
+			markedNumbers: Array.from(updatedBoard.markedNumbers),
+		};
+
 		return {
 			...gameState,
-			bingoBoard: updatedBoard,
+			bingoBoard: serializedBoard as unknown as BingoBoard, // Type assertion for serialization
 			updatedAt: new Date(),
 		};
 	}
@@ -175,17 +193,14 @@ export class GameLogicService {
 	}
 
 	private initializeWheelSlots(): Prize[] {
-		const slots: Prize[] = [];
-
-		// Add special prizes (Leypurin)
-		slots.push(GAME_CONFIG.SPECIAL_PRIZES.YELLOW_LEYPURIN);
-		slots.push(GAME_CONFIG.SPECIAL_PRIZES.RED_LEYPURIN);
-		slots.push(GAME_CONFIG.SPECIAL_PRIZES.BLUE_LEYPURIN);
-
-		// Add regular prizes
-		slots.push(...GAME_CONFIG.REGULAR_PRIZES);
-
-		return slots;
+		// Use the new wheel segments configuration
+		return GAME_CONFIG.WHEEL.SEGMENTS.map((segment, index) => ({
+			id: `wheel-slot-${index}`,
+			name: segment.text,
+			value: segment.value,
+			type: segment.type as "regular" | "leypurin",
+			color: segment.color || "regular",
+		}));
 	}
 
 	private getMultiplierForRound(round: number): number {
@@ -202,13 +217,81 @@ export class GameLogicService {
 	}
 
 	private calculateExpectedValue(round: number): number {
-		// Simplified expected value calculation
-		// In a real implementation, this would be more sophisticated
-		const averagePrizeValue =
-			this.wheelSlots.reduce((sum, prize) => sum + prize.value, 0) /
-			this.wheelSlots.length;
+		// Calculate expected value based on actual wheel segments
+		const segments = GAME_CONFIG.WHEEL.SEGMENTS;
+		const totalValue = segments.reduce(
+			(sum, segment) => sum + segment.value,
+			0,
+		);
+		const averageValue = totalValue / segments.length;
 		const multiplier = this.getMultiplierForRound(round);
-		return averagePrizeValue * multiplier;
+
+		return averageValue * multiplier;
+	}
+
+	public getGameTheoryRecommendation(
+		gameState: GameState,
+		currentPrize: Prize,
+	): GameTheoryResult {
+		const currentValue =
+			currentPrize.value * this.getMultiplierForRound(gameState.currentRound);
+		const expectedValue = this.calculateExpectedValue(gameState.currentRound);
+		const isOptimal = this.isOptimalDecision(
+			currentPrize,
+			expectedValue,
+			gameState.currentRound,
+		);
+
+		// Special prize handling
+		if (currentPrize.type === "leypurin") {
+			return {
+				recommendation: "STOP",
+				reason: `🎯 SPECIAL PRIZE! You landed on ${currentPrize.name} (${currentPrize.color})! This is always worth stopping for!`,
+				currentValue,
+				expectedValue,
+				isOptimal: true,
+				confidence: 1.0,
+			};
+		}
+
+		// Last round handling
+		if (gameState.currentRound === GAME_CONFIG.MAX_ROUNDS) {
+			return {
+				recommendation: "STOP",
+				reason: `🎯 This is your final round! Take the ${currentValue.toLocaleString()} prize!`,
+				currentValue,
+				expectedValue,
+				isOptimal: true,
+				confidence: 1.0,
+			};
+		}
+
+		// Game theory recommendation
+		if (currentValue >= expectedValue) {
+			return {
+				recommendation: "STOP",
+				reason: `🎯 RECOMMENDATION: Stop now! Your current prize (${currentValue.toLocaleString()}) is higher than the expected value (${expectedValue.toLocaleString()}) for continuing.`,
+				currentValue,
+				expectedValue,
+				isOptimal,
+				confidence: Math.min(
+					0.9,
+					Math.abs(currentValue - expectedValue) / expectedValue + 0.5,
+				),
+			};
+		}
+
+		return {
+			recommendation: "CONTINUE",
+			reason: `🎯 RECOMMENDATION: Continue spinning! Your current prize (${currentValue.toLocaleString()}) is lower than the expected value (${expectedValue.toLocaleString()}) for continuing.`,
+			currentValue,
+			expectedValue,
+			isOptimal,
+			confidence: Math.min(
+				0.9,
+				Math.abs(expectedValue - currentValue) / expectedValue + 0.5,
+			),
+		};
 	}
 
 	private isOptimalDecision(

@@ -24,15 +24,34 @@ serve({
 				return new Response("TypeScript file not found", { status: 404 });
 			}
 
-			// Read and compile TypeScript
-			const content = readFileSync(fullPath, "utf-8");
+			try {
+				// Compile TypeScript to JavaScript using Bun's built-in transpiler
+				const result = await Bun.build({
+					entrypoints: [fullPath],
+					target: "browser",
+					format: "esm",
+					splitting: false,
+					minify: false,
+					sourcemap: "none",
+				});
 
-			return new Response(content, {
-				headers: {
-					"Content-Type": "application/javascript",
-					"Cache-Control": "no-cache",
-				},
-			});
+				if (!result.success) {
+					console.error("TypeScript compilation failed:", result.logs);
+					return new Response("TypeScript compilation failed", { status: 500 });
+				}
+
+				const compiledCode = await result.outputs[0].text();
+
+				return new Response(compiledCode, {
+					headers: {
+						"Content-Type": "application/javascript",
+						"Cache-Control": "no-cache",
+					},
+				});
+			} catch (error) {
+				console.error("Error compiling TypeScript:", error);
+				return new Response("TypeScript compilation error", { status: 500 });
+			}
 		}
 
 		// Handle other files

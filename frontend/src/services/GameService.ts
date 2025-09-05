@@ -114,24 +114,29 @@ export class GameService {
 		prize: Prize,
 	): Promise<string> {
 		try {
-			// For now, return a simple recommendation
-			// In a real implementation, this would call the backend for complex calculations
+			const response = await fetch(
+				`${this.baseUrl}/game/${gameState.id}/recommendation`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ currentPrize: prize }),
+				},
+			);
 
+			if (!response.ok) {
+				throw new Error(`Failed to get recommendation: ${response.statusText}`);
+			}
+
+			const result = await response.json();
+			return result.data.reason;
+		} catch (error) {
+			console.error("Error getting game theory recommendation:", error);
+			// Fallback to simple recommendation
 			if (prize.type === "leypurin") {
 				return `🎯 SPECIAL PRIZE! You landed on ${prize.name} (${prize.color})! This is always worth stopping for!`;
 			}
-
-			const currentValue =
-				prize.value * this.getMultiplierForRound(gameState.currentRound);
-			const expectedValue = this.calculateExpectedValue(gameState.currentRound);
-
-			if (currentValue >= expectedValue) {
-				return `🎯 RECOMMENDATION: Stop now! Your current prize (${currentValue.toLocaleString()}) is higher than the expected value (${expectedValue.toLocaleString()}) for continuing.`;
-			} else {
-				return `🎯 RECOMMENDATION: Continue spinning! Your current prize (${currentValue.toLocaleString()}) is lower than the expected value (${expectedValue.toLocaleString()}) for continuing.`;
-			}
-		} catch (error) {
-			console.error("Error getting game theory recommendation:", error);
 			return "Unable to calculate recommendation at this time.";
 		}
 	}

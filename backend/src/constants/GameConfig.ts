@@ -1,62 +1,150 @@
 export const GAME_CONFIG = {
-  BINGO: {
-    BOARD_SIZE: 5,
-    NUMBER_RANGE: { min: 1, max: 75 },
-    NUMBERS_PER_ROW: 5,
-    FREE_SPACE: true
-  },
-  WHEEL: {
-    SLOTS: 12,
-    SPIN_DURATION: 3000, // 3 seconds
-    DECELERATION_RATE: 0.95,
-    MIN_SPIN_TIME: 2000,
-    MAX_SPIN_TIME: 5000
-  },
-  MULTIPLIERS: {
-    ROUND_1: 3,
-    ROUND_2: 2,
-    ROUND_3: 1
-  },
-  MAX_ROUNDS: 3,
-  SPECIAL_PRIZES: {
-    YELLOW_LEYPURIN: {
-      id: 'yellow-leypurin',
-      name: 'Yellow Leypurin',
-      value: 100000,
-      type: 'leypurin' as const,
-      color: 'yellow' as const
-    },
-    RED_LEYPURIN: {
-      id: 'red-leypurin',
-      name: 'Red Leypurin',
-      value: 50000,
-      type: 'leypurin' as const,
-      color: 'red' as const
-    },
-    BLUE_LEYPURIN: {
-      id: 'blue-leypurin',
-      name: 'Blue Leypurin',
-      value: 25000,
-      type: 'leypurin' as const,
-      color: 'blue' as const
-    }
-  },
-  REGULAR_PRIZES: [
-    { id: 'prize-1000', name: '1,000', value: 1000, type: 'regular' as const },
-    { id: 'prize-2000', name: '2,000', value: 2000, type: 'regular' as const },
-    { id: 'prize-5000', name: '5,000', value: 5000, type: 'regular' as const },
-    { id: 'prize-10000', name: '10,000', value: 10000, type: 'regular' as const },
-    { id: 'prize-15000', name: '15,000', value: 15000, type: 'regular' as const },
-    { id: 'prize-20000', name: '20,000', value: 20000, type: 'regular' as const },
-    { id: 'prize-25000', name: '25,000', value: 25000, type: 'regular' as const },
-    { id: 'prize-30000', name: '30,000', value: 30000, type: 'regular' as const },
-    { id: 'prize-50000', name: '50,000', value: 50000, type: 'regular' as const }
-  ]
+	BINGO: {
+		BOARD_SIZE: 5,
+		NUMBER_RANGE: { min: 1, max: 75 },
+		NUMBERS_PER_ROW: 5,
+		FREE_SPACE: true,
+	},
+	WHEEL: {
+		SLOTS: 30,
+		SPIN_DURATION: 8000, // 8 seconds to match your config
+		DECELERATION_RATE: 0.95,
+		MIN_SPIN_TIME: 6000,
+		MAX_SPIN_TIME: 10000,
+		OUTER_RADIUS: 212,
+		INNER_RADIUS: 50,
+		TEXT_FONT_SIZE: 24,
+		TEXT_ORIENTATION: "vertical",
+		TEXT_ALIGNMENT: "outer",
+		SEGMENTS: [
+			{ fillStyle: "#0072E5", text: "12500", value: 12500, type: "regular" },
+			{ fillStyle: "#0077E0", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#007CDC", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#0082D8", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#0087D4", text: "20000", value: 20000, type: "regular" },
+			{ fillStyle: "#008CCF", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#0092CB", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#0097C7", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#009CC3", text: "12500", value: 12500, type: "regular" },
+			{
+				fillStyle: "#00A2BF",
+				text: "GEKKUR 1",
+				value: 100000,
+				type: "leypurin",
+				color: "yellow",
+				textFontSize: 16,
+			},
+			{ fillStyle: "#FBF64B", text: "12500", value: 12500, type: "regular" },
+			{ fillStyle: "#FAF658", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#FAF666", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#F9F774", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F9F782", text: "20000", value: 20000, type: "regular" },
+			{ fillStyle: "#F8F790", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F8F89E", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#F7F8AC", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F7F8BA", text: "12500", value: 12500, type: "regular" },
+			{
+				fillStyle: "#F7F9C8",
+				text: "GEKKUR 2",
+				value: 50000,
+				type: "leypurin",
+				color: "red",
+				textFontSize: 16,
+			},
+			{ fillStyle: "#F98589", text: "12500", value: 12500, type: "regular" },
+			{ fillStyle: "#F8797F", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F76E76", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#F6636C", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F55863", text: "20000", value: 20000, type: "regular" },
+			{ fillStyle: "#F54D59", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F44250", text: "15000", value: 15000, type: "regular" },
+			{ fillStyle: "#F33746", text: "10000", value: 10000, type: "regular" },
+			{ fillStyle: "#F22C3D", text: "12500", value: 12500, type: "regular" },
+			{
+				fillStyle: "#F22134",
+				text: "GEKKUR 3",
+				value: 25000,
+				type: "leypurin",
+				color: "blue",
+				textFontSize: 16,
+			},
+		],
+	},
+	MULTIPLIERS: {
+		ROUND_1: 3,
+		ROUND_2: 2,
+		ROUND_3: 1,
+	},
+	MAX_ROUNDS: 3,
+	SPECIAL_PRIZES: {
+		YELLOW_LEYPURIN: {
+			id: "yellow-leypurin",
+			name: "Yellow Leypurin",
+			value: 100000,
+			type: "leypurin" as const,
+			color: "yellow" as const,
+		},
+		RED_LEYPURIN: {
+			id: "red-leypurin",
+			name: "Red Leypurin",
+			value: 50000,
+			type: "leypurin" as const,
+			color: "red" as const,
+		},
+		BLUE_LEYPURIN: {
+			id: "blue-leypurin",
+			name: "Blue Leypurin",
+			value: 25000,
+			type: "leypurin" as const,
+			color: "blue" as const,
+		},
+	},
+	REGULAR_PRIZES: [
+		{ id: "prize-1000", name: "1,000", value: 1000, type: "regular" as const },
+		{ id: "prize-2000", name: "2,000", value: 2000, type: "regular" as const },
+		{ id: "prize-5000", name: "5,000", value: 5000, type: "regular" as const },
+		{
+			id: "prize-10000",
+			name: "10,000",
+			value: 10000,
+			type: "regular" as const,
+		},
+		{
+			id: "prize-15000",
+			name: "15,000",
+			value: 15000,
+			type: "regular" as const,
+		},
+		{
+			id: "prize-20000",
+			name: "20,000",
+			value: 20000,
+			type: "regular" as const,
+		},
+		{
+			id: "prize-25000",
+			name: "25,000",
+			value: 25000,
+			type: "regular" as const,
+		},
+		{
+			id: "prize-30000",
+			name: "30,000",
+			value: 30000,
+			type: "regular" as const,
+		},
+		{
+			id: "prize-50000",
+			name: "50,000",
+			value: 50000,
+			type: "regular" as const,
+		},
+	],
 } as const;
 
 export const FLOWCORE_CONFIG = {
-  TENANT_ID: '33a5c1cf-667b-438d-b500-9f277fe3558c',
-  DATA_CORE_NAME: 'geekur-games',
-  FLOW_TYPE_NAME: 'game-sessions',
-  EVENT_TYPE_NAME: 'game-events'
+	TENANT_ID: "33a5c1cf-667b-438d-b500-9f277fe3558c",
+	DATA_CORE_NAME: "geekur-games",
+	FLOW_TYPE_NAME: "game-sessions",
+	EVENT_TYPE_NAME: "game-events",
 } as const;

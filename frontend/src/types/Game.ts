@@ -1,7 +1,7 @@
 export interface BingoBoard {
 	id: string;
 	numbers: number[][];
-	markedNumbers: Set<number>;
+	markedNumbers: number[];
 	isComplete: boolean;
 	completedAt?: Date;
 }
@@ -53,4 +53,13 @@ export interface GameStatistics {
 	averageRoundsPerGame: number;
 	mostCommonPrize: Prize;
 	bestGame: GameResult;
+}
+
+export interface GameTheoryResult {
+	recommendation: "STOP" | "CONTINUE";
+	reason: string;
+	currentValue: number;
+	expectedValue: number;
+	isOptimal: boolean;
+	confidence: number;
 }
