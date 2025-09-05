@@ -1,0 +1,29 @@
+{
+    "name": "geekur",
+    "version": "1.0.0",
+    "description": "Gekkur Game Show Emulator - A bingo-style game with prize wheel and game theory optimization",
+    "type": "module",
+    "scripts": {
+        "dev": "concurrently \"bun run dev:frontend\" \"bun run dev:backend\"",
+        "dev:frontend": "cd frontend && bun run dev",
+        "dev:backend": "cd backend && bun run dev",
+        "build": "bun run build:frontend && bun run build:backend",
+        "build:frontend": "cd frontend && bun run build",
+        "build:backend": "cd backend && bun run build",
+        "start": "cd backend && bun run start",
+        "test": "bun test",
+        "lint": "bun run lint:frontend && bun run lint:backend",
+        "lint:frontend": "cd frontend && bun run lint",
+        "lint:backend": "cd backend && bun run lint"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2",
+        "@types/node": "^20.10.0",
+        "typescript": "^5.3.0"
+    },
+    "workspaces": [
+        "frontend",
+        "backend",
+        "shared"
+    ]
+}

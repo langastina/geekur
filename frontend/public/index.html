@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gekkur - Game Show Emulator</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+            <div class="navbar-brand">
+                <a class="navbar-item" href="#">
+                    <h1 class="title is-4 has-text-white">🎯 Gekkur</h1>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <div class="navbar-end">
+                    <div class="navbar-item">
+                        <div class="buttons">
+                            <button id="new-game-btn" class="button is-light">
+                                <span class="icon">
+                                    <i class="fas fa-plus"></i>
+                                </span>
+                                <span>New Game</span>
+                            </button>
+                            <button id="statistics-btn" class="button is-light">
+                                <span class="icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </span>
+                                <span>Statistics</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="section">
+            <div class="container">
+                <!-- Game Area -->
+                <div id="game-area" class="columns">
+                    <!-- Bingo Board -->
+                    <div class="column is-half">
+                        <div class="card">
+                            <div class="card-header">
+                                <p class="card-header-title">Bingo Board</p>
+                            </div>
+                            <div class="card-content">
+                                <div id="bingo-board" class="bingo-board">
+                                    <!-- Bingo board will be generated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Prize Wheel -->
+                    <div class="column is-half">
+                        <div class="card">
+                            <div class="card-header">
+                                <p class="card-header-title">Prize Wheel</p>
+                            </div>
+                            <div class="card-content">
+                                <div id="wheel-container" class="wheel-container">
+                                    <div id="prize-wheel" class="prize-wheel">
+                                        <!-- Prize wheel will be generated here -->
+                                    </div>
+                                    <div id="wheel-pointer" class="wheel-pointer"></div>
+                                </div>
+                                <div class="has-text-centered mt-4">
+                                    <button id="spin-btn" class="button is-primary is-large" disabled>
+                                        <span class="icon">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </span>
+                                        <span>Spin Wheel</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Controls -->
+                <div id="game-controls" class="columns mt-4">
+                    <div class="column">
+                        <div class="card">
+                            <div class="card-header">
+                                <p class="card-header-title">Game Controls</p>
+                            </div>
+                            <div class="card-content">
+                                <div class="field is-grouped">
+                                    <div class="control">
+                                        <button id="mark-number-btn" class="button is-info" disabled>
+                                            <span class="icon">
+                                                <i class="fas fa-check"></i>
+                                            </span>
+                                            <span>Mark Number</span>
+                                        </button>
+                                    </div>
+                                    <div class="control">
+                                        <button id="stop-spinning-btn" class="button is-warning" disabled>
+                                            <span class="icon">
+                                                <i class="fas fa-stop"></i>
+                                            </span>
+                                            <span>Stop Spinning</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Theory Assistant -->
+                <div id="game-theory" class="columns mt-4">
+                    <div class="column">
+                        <div class="card">
+                            <div class="card-header">
+                                <p class="card-header-title">🎯 Game Theory Assistant</p>
+                            </div>
+                            <div class="card-content">
+                                <div id="recommendation" class="notification">
+                                    <p>Complete your bingo board to start spinning the wheel!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div id="statistics-area" class="columns mt-4" style="display: none;">
+                    <div class="column">
+                        <div class="card">
+                            <div class="card-header">
+                                <p class="card-header-title">📊 Game Statistics</p>
+                            </div>
+                            <div class="card-content">
+                                <div id="stats-content">
+                                    <!-- Statistics will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Font Awesome for icons -->
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
