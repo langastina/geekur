@@ -61,9 +61,18 @@ bun run build
 # Run tests
 bun test
 
+# Verify the expected Leypur Flowcore tenant/data-core/flow-types
+bun run verify:flowcore
+
 # Lint code
 bun run lint
 ```
+
+### Flowcore Pathways setup
+
+Leypur is implemented dataflow-first. The canonical Flowcore backbone is tenant `langastina`, data core `leypur`, with flow types `game-session`, `bingo-slip`, `wheel`, `strategy`, and `projection`.
+
+Copy `.env.example` to a local `.env` and fill secrets outside Git. See `docs/flowcore/resources.md` for the verified Flowcore resources, local Pathways decisions, and verification details.
 
 ## 📁 Project Structure
 

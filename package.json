@@ -1,6 +1,6 @@
 {
     "name": "geekur",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Gekkur Game Show Emulator - A bingo-style game with prize wheel and game theory optimization",
     "type": "module",
     "scripts": {
@@ -12,6 +12,7 @@
         "build:backend": "cd backend && bun run build",
         "start": "cd backend && bun run start",
         "test": "bun test",
+        "verify:flowcore": "bun run scripts/verify-flowcore-resources.ts",
         "lint": "bun run lint:frontend && bun run lint:backend",
         "lint:frontend": "cd frontend && bun run lint",
         "lint:backend": "cd backend && bun run lint"
